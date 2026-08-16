@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velo Foods — Рестораны судалгааны веб апп</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2320; --ink-soft:#5b6058; --line:#e4e1da;
+    --brand:#b5502e; --brand-soft:#f3e1d8;
+    --ok:#2f7a4f; --ok-soft:#e3f2e7;
+    --bad:#b23b3b; --bad-soft:#fbe6e6;
+    --warn:#9a7c1f; --warn-soft:#f7edd2;
+    --neutral:#8a7f6c;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(30,25,15,.06), 0 6px 20px rgba(30,25,15,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:28px 20px 80px;}
+  .wrap{max-width:1400px;margin:0 auto;}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;}
+  h1{font-size:1.45rem;margin:0 0 4px;letter-spacing:-.01em;}
+  .subtitle{color:var(--ink-soft);font-size:.9rem;margin:0;}
+  .brandtag{display:inline-flex;align-items:center;gap:8px;background:var(--brand-soft);color:var(--brand);padding:4px 12px;border-radius:999px;font-size:.76rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;}
+  .conn-status{font-size:.76rem;color:var(--ink-soft);display:flex;align-items:center;gap:6px;}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);}
+  .conn-dot.off{background:var(--bad);}
+
+  .refcard{
+    background:var(--brand-soft); border:1px solid #e3c3ae; border-radius:var(--radius);
+    padding:12px 16px; margin-bottom:18px; font-size:.85rem; color:#7a3a20; line-height:1.5;
+  }
+  .refcard strong{color:var(--brand);}
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);}
+  .stat .num{font-size:1.5rem;font-weight:700;line-height:1;}
+  .stat .lbl{font-size:.76rem;color:var(--ink-soft);margin-top:6px;}
+  .stat.called .num{color:var(--brand);}
+  .stat.agreed .num{color:var(--ok);}
+  .stat.declined .num{color:var(--bad);}
+
+  .progress-track{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:20px;}
+  .progress-fill{height:100%;background:var(--brand);width:0%;transition:width .25s ease;}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}
+  .toolbar input[type="search"]{flex:1;min-width:200px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.9rem;}
+  .filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+  .filter-row .flabel{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin-right:2px;}
+  .filter-chip{border:1px solid var(--line);background:var(--panel);color:var(--ink-soft);padding:7px 13px;border-radius:999px;font-size:.8rem;cursor:pointer;user-select:none;}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  button.action{border:none;padding:10px 16px;border-radius:999px;font-size:.84rem;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line) !important;}
+
+  .table-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  thead th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);padding:10px 8px;border-bottom:1px solid var(--line);background:#fbfaf8;white-space:nowrap;position:sticky;top:0;}
+  tbody tr{border-bottom:1px solid var(--line);}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr.is-called{background:#fffdf8;}
+  tbody tr.is-agreed{background:var(--ok-soft);}
+  tbody tr.is-declined{background:var(--bad-soft);}
+  td{padding:8px;vertical-align:middle;}
+  td.name-cell{min-width:170px;}
+  .rname{font-weight:600;font-size:.85rem;}
+  .cat-badge{display:inline-block;margin-top:4px;font-size:.65rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .addr{color:var(--ink-soft);font-size:.78rem;max-width:170px;}
+  td input[type="text"], td textarea, td select{width:100%;border:1px solid transparent;background:transparent;padding:5px 7px;border-radius:8px;font-size:.8rem;font-family:inherit;color:var(--ink);}
+  td input[type="text"]:hover, td textarea:hover, td select:hover{border-color:var(--line);}
+  td input[type="text"]:focus, td textarea:focus, td select:focus{outline:none;border-color:var(--brand);background:#fff;}
+  td textarea{resize:vertical;min-height:32px;}
+  .check-cell{text-align:center;}
+  .check-cell input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--brand);}
+  .check-cell.agree input[type="checkbox"]{accent-color:var(--ok);}
+  .check-cell.decline input[type="checkbox"]{accent-color:var(--bad);}
+  .row-remove{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:1rem;line-height:1;padding:4px;}
+  .row-remove:hover{color:var(--bad);}
+
+  .links-cell{min-width:110px;}
+  .link-pill{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:600;padding:2px 8px;margin:2px 2px 0 0;border-radius:999px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#fbfaf8;}
+  .link-pill:hover{border-color:var(--brand);color:var(--brand);}
+  .link-pill.empty{color:var(--neutral);border-style:dashed;cursor:default;}
+
+  .tier-select, .quality-select{font-size:.78rem;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;}
+  .quality-select.tag-excellent{background:var(--ok-soft);color:var(--ok);border-color:transparent;}
+  .quality-select.tag-good{background:#eef3e8;color:#4a7a2f;border-color:transparent;}
+  .quality-select.tag-average{background:var(--warn-soft);color:var(--warn);border-color:transparent;}
+  .quality-select.tag-poor{background:var(--bad-soft);color:var(--bad);border-color:transparent;}
+
+  .add-row-wrap{padding:14px;text-align:center;border-top:1px dashed var(--line);}
+  .add-row-wrap button{background:none;border:1px dashed var(--neutral);color:var(--ink-soft);padding:9px 18px;border-radius:999px;cursor:pointer;font-size:.85rem;}
+  .add-row-wrap button:hover{border-color:var(--brand);color:var(--brand);}
+
+  footer{margin-top:20px;color:var(--ink-soft);font-size:.78rem;line-height:1.5;}
+  footer strong{color:var(--ink);}
+  .save-indicator{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.78rem;opacity:0;transition:opacity .25s ease;pointer-events:none;}
+  .save-indicator.show{opacity:.92;}
+
+  @media (max-width:720px){ .stats{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="brandtag">Velo Foods (velofoods.com) — Дотоод хэрэгсэл</span>
+      <h1>Рестораны зах зээлийн судалгааны веб апп</h1>
+      <p class="subtitle">Компанийн дотоод сүлжээнд ажиллах хуваалцсан мэдээллийн сан — багийн хэн ч нэвтэрч, хамт шинэчилж болно</p>
+    </div>
+    <div class="conn-status"><span class="conn-dot" id="connDot"></span><span id="connLabel">Холбогдож байна...</span></div>
+  </header>
+
+  <div class="refcard">
+    <strong>Судалгааны зорилго:</strong> Velo Foods (food catering system) компанийн зах зээлийн судалгаанд зориулж, Улаанбаатарын ресторануудын цэс (menu), үнэ, холбогдох дугаар, чанарыг судалж бүртгэнэ.
+    Ресторан бүрийг залгаж лавлахдаа Үнийн түвшин, Чанарын үнэлгээ, Цэсийн тэмдэглэлийг доорх баганад бөглөнө үү.
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="stat total"><div class="num" id="statTotal">0</div><div class="lbl">Нийт байгууллага</div></div>
+    <div class="stat called"><div class="num" id="statCalled">0</div><div class="lbl">Залгасан</div></div>
+    <div class="stat agreed"><div class="num" id="statAgreed">0</div><div class="lbl">Зөвшөөрсөн</div></div>
+    <div class="stat declined"><div class="num" id="statDeclined">0</div><div class="lbl">Татгалзсан</div></div>
+    <div class="stat"><div class="num" id="statPending">0</div><div class="lbl">Хараахан залгаагүй</div></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="toolbar">
+    <input type="search" id="searchBox" placeholder="Нэр/ангиллаар хайх...">
+    <button class="action btn-secondary" id="refreshBtn">Шинэчлэх</button>
+    <button class="action btn-secondary" onclick="window.print()">Хэвлэх</button>
+    <button class="action btn-primary" id="addRowBtn">+ Ресторан нэмэх</button>
+  </div>
+
+  <div class="filter-row" id="statusFilterRow">
+    <span class="flabel">Статус:</span>
+    <span class="filter-chip active" data-filter="all">Бүгд</span>
+    <span class="filter-chip" data-filter="pending">Залгаагүй</span>
+    <span class="filter-chip" data-filter="called">Залгасан</span>
+    <span class="filter-chip" data-filter="agreed">Зөвшөөрсөн</span>
+    <span class="filter-chip" data-filter="declined">Татгалзсан</span>
+  </div>
+  <div class="filter-row" id="categoryFilterRow">
+    <span class="flabel">Ангилал:</span>
+  </div>
+
+  <div class="table-panel">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26px;">#</th>
+          <th>Ресторан / Ангилал</th>
+          <th>Хаяг</th>
+          <th style="width:110px;">Утас</th>
+          <th>Web/Social</th>
+          <th style="width:90px;">Үнийн түвшин</th>
+          <th style="width:120px;">Чанарын үнэлгээ</th>
+          <th style="min-width:130px;">Цэсийн тэмдэглэл</th>
+          <th style="width:58px;">Залгасан</th>
+          <th style="width:64px;">Зөвшөөрсөн</th>
+          <th style="width:64px;">Татгалзсан</th>
+          <th style="min-width:130px;">Тэмдэглэл</th>
+          <th style="min-width:130px;">Судалгааны тэмдэглэл</th>
+          <th style="width:90px;">Хариуцагч</th>
+          <th style="width:24px;"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="15" style="text-align:center;padding:30px;color:var(--ink-soft);">Ачааллаж байна...</td></tr>
+      </tbody>
+    </table>
+    <div class="add-row-wrap">
+      <button id="addRowBtn2" type="button">+ Ресторан нэмэх</button>
+    </div>
+  </div>
+
+  <footer>
+    <strong>Заавар:</strong> Энэ апп нь серверт (SQLite) хадгалагддаг тул та бичсэн, тэмдэглэсэн бүх зүйл автоматаар хадгалагдаж, компанийн сүлжээн дэх бусад хэрэглэгчид харагдана. Талбар дээр дарж шууд засварлаад гадагш дарахад (blur) хадгална. Checkbox дарахад шууд хадгална. "Шинэчлэх" товч дээр дарж бусдын хийсэн өөрчлөлтийг татаж болно — апп мөн ~15 секунд тутам автоматаар шинэчлэгдэнэ.
+  </footer>
+</div>
+<div class="save-indicator" id="saveIndicator">Хадгаллаа ✓</div>
+
+<script>
+const API = '/api/restaurants';
+let restaurants = [];
+let currentStatusFilter = 'all';
+let currentCategoryFilter = 'all';
+let isEditingField = false;
+
+const tbody = document.getElementById('tableBody');
+
+const PRICE_TIERS = ['', 'Хямд', 'Дунд', 'Өндөр'];
+const QUALITY_LEVELS = ['', 'Маш сайн', 'Сайн', 'Дунд', 'Муу'];
+
+function showSaved(){
+  const el = document.getElementById('saveIndicator');
+  el.classList.add('show');
+  clearTimeout(showSaved._t);
+  showSaved._t = setTimeout(()=> el.classList.remove('show'), 1200);
+}
+
+function setConn(ok){
+  document.getElementById('connDot').classList.toggle('off', !ok);
+  document.getElementById('connLabel').textContent = ok ? 'Серверт холбогдсон' : 'Холболт тасарсан';
+}
+
+async function api(path, opts){
+  const res = await fetch(path, opts);
+  setConn(res.ok);
+  if(!res.ok) throw new Error('API error ' + res.status);
+  return res.json();
+}
+
+function catColor(cat, order){
+  const i = order.indexOf(cat);
+  const hue = (i * 41) % 360;
+  return { bg:`hsl(${hue} 55% 92%)`, fg:`hsl(${hue} 45% 30%)`, solid:`hsl(${hue} 45% 42%)` };
+}
+
+function linkPill(url, label){
+  if(url && url.trim()) return `<a class="link-pill" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  return `<span class="link-pill empty">${label} —</span>`;
+}
+
+function qualityClass(level){
+  if(level === 'Маш сайн') return 'tag-excellent';
+  if(level === 'Сайн') return 'tag-good';
+  if(level === 'Дунд') return 'tag-average';
+  if(level === 'Муу') return 'tag-poor';
+  return '';
+}
+
+async function patchRestaurant(id, fields){
+  try{
+    const updated = await api(`${API}/${id}`, {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(fields)
+    });
+    const idx = restaurants.findIndex(r=>r.id===id);
+    if(idx>-1) restaurants[idx] = updated;
+    showSaved();
+    updateStats();
+  }catch(e){ console.error(e); alert('Хадгалахад алдаа гарлаа. Сүлжээгээ шалгана уу.'); }
+}
+
+function categoryOrderFrom(list){
+  const order = [];
+  list.forEach(r=>{ if(r.category && !order.includes(r.category)) order.push(r.category); });
+  return order;
+}
+
+function buildRowHTML(r, index, order){
+  const c = catColor(r.category || '', order);
+  const priceOpts = PRICE_TIERS.map(t=>`<option value="${t}" ${r.price_tier===t?'selected':''}>${t || '—'}</option>`).join('');
+  const qualityOpts = QUALITY_LEVELS.map(t=>`<option value="${t}" ${r.quality_rating===t?'selected':''}>${t || '—'}</option>`).join('');
+  return `
+    <td>${index+1}</td>
+    <td class="name-cell">
+      <div class="rname" contenteditable="true" data-field="name">${r.name || ''}</div>
+      <span class="cat-badge" contenteditable="true" data-field="category" style="background:${c.bg};color:${c.fg};">${r.category || ''}</span>
+    </td>
+    <td class="addr" contenteditable="true" data-field="address">${r.address || ''}</td>
+    <td><input type="text" class="phone-input" data-field="phone" placeholder="9911-xxxx" value="${r.phone || ''}"></td>
+    <td class="links-cell">
+      ${linkPill(r.website, 'Web')} ${linkPill(r.facebook, 'FB')} ${linkPill(r.instagram, 'IG')}
+    </td>
+    <td><select class="tier-select" data-field="price_tier">${priceOpts}</select></td>
+    <td><select class="quality-select ${qualityClass(r.quality_rating)}" data-field="quality_rating">${qualityOpts}</select></td>
+    <td><textarea class="menu-input" data-field="menu_notes" placeholder="Цэсийн онцлог, гол хоол..." rows="1">${r.menu_notes || ''}</textarea></td>
+    <td class="check-cell call"><input type="checkbox" class="chk-called" ${r.called?'checked':''}></td>
+    <td class="check-cell agree"><input type="checkbox" class="chk-agreed" ${r.agreed?'checked':''}></td>
+    <td class="check-cell decline"><input type="checkbox" class="chk-declined" ${r.declined?'checked':''}></td>
+    <td><textarea class="notes-input" data-field="notes" placeholder="Дуудлагын тэмдэглэл..." rows="1">${r.notes || ''}</textarea></td>
+    <td><textarea class="research-input" data-field="research_notes" placeholder="Судалгааны тэмдэглэл..." rows="1">${r.research_notes || ''}</textarea></td>
+    <td><input type="text" class="assigned-input" data-field="assigned_to" placeholder="Нэр" value="${r.assigned_to || ''}"></td>
+    <td><button class="row-remove" title="Устгах">✕</button></td>
+  `;
+}
+
+function attachRowHandlers(tr, r){
+  const id = r.id;
+
+  tr.querySelectorAll('[data-field]').forEach(el=>{
+    const field = el.dataset.field;
+    const isEditable = el.hasAttribute('contenteditable') || el.tagName==='INPUT' || el.tagName==='TEXTAREA';
+    if(el.tagName === 'SELECT'){
+      el.addEventListener('change', ()=>{
+        if(field==='quality_rating'){
+          el.className = 'quality-select ' + qualityClass(el.value);
+        }
+        patchRestaurant(id, {[field]: el.value});
+      });
+    } else if(isEditable){
+      el.addEventListener('focus', ()=> isEditingField = true);
+      el.addEventListener('blur', ()=>{
+        isEditingField = false;
+        const val = el.tagName==='DIV' || el.tagName==='SPAN' ? el.textContent.trim() : el.value;
+        patchRestaurant(id, {[field]: val});
+      });
+    }
+  });
+
+  const chkCalled = tr.querySelector('.chk-called');
+  const chkAgreed = tr.querySelector('.chk-agreed');
+  const chkDeclined = tr.querySelector('.chk-declined');
+
+  function refreshRowClass(){
+    tr.classList.remove('is-called','is-agreed','is-declined');
+    if(chkAgreed.checked) tr.classList.add('is-agreed');
+    else if(chkDeclined.checked) tr.classList.add('is-declined');
+    else if(chkCalled.checked) tr.classList.add('is-called');
+  }
+
+  chkAgreed.addEventListener('change', ()=>{
+    if(chkAgreed.checked){ chkDeclined.checked=false; chkCalled.checked=true; }
+    refreshRowClass();
+    patchRestaurant(id, {agreed:chkAgreed.checked, declined:chkDeclined.checked, called:chkCalled.checked});
+  });
+  chkDeclined.addEventListener('change', ()=>{
+    if(chkDeclined.checked){ chkAgreed.checked=false; chkCalled.checked=true; }
+    refreshRowClass();
+    patchRestaurant(id, {agreed:chkAgreed.checked, declined:chkDeclined.checked, called:chkCalled.checked});
+  });
+  chkCalled.addEventListener('change', ()=>{
+    if(!chkCalled.checked){ chkAgreed.checked=false; chkDeclined.checked=false; }
+    refreshRowClass();
+    patchRestaurant(id, {agreed:chkAgreed.checked, declined:chkDeclined.checked, called:chkCalled.checked});
+  });
+  refreshRowClass();
+
+  tr.querySelector('.row-remove').addEventListener('click', async ()=>{
+    if(!confirm(`"${r.name}"-г жагсаалтаас устгах уу?`)) return;
+    await api(`${API}/${id}`, {method:'DELETE'});
+    restaurants = restaurants.filter(x=>x.id!==id);
+    renderTable();
+  });
+}
+
+function buildCategoryChips(order){
+  const row = document.getElementById('categoryFilterRow');
+  row.innerHTML = '<span class="flabel">Ангилал:</span>';
+  const allChip = document.createElement('span');
+  allChip.className = 'filter-chip' + (currentCategoryFilter==='all' ? ' active' : '');
+  allChip.dataset.cat = 'all';
+  allChip.textContent = 'Бүгд';
+  row.appendChild(allChip);
+  order.forEach(cat=>{
+    const c = catColor(cat, order);
+    const chip = document.createElement('span');
+    chip.className = 'filter-chip' + (currentCategoryFilter===cat ? ' active' : '');
+    if(currentCategoryFilter===cat) chip.style.background = c.solid;
+    chip.dataset.cat = cat;
+    chip.textContent = cat;
+    row.appendChild(chip);
+  });
+  row.querySelectorAll('.filter-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      currentCategoryFilter = chip.dataset.cat;
+      renderTable();
+    });
+  });
+}
+
+function passesFilters(r, q){
+  const name = (r.name||'').toLowerCase();
+  const cat = (r.category||'').toLowerCase();
+  if(q && !(name.includes(q) || cat.includes(q))) return false;
+  if(currentStatusFilter==='pending' && r.called) return false;
+  if(currentStatusFilter==='called' && !r.called) return false;
+  if(currentStatusFilter==='agreed' && !r.agreed) return false;
+  if(currentStatusFilter==='declined' && !r.declined) return false;
+  if(currentCategoryFilter!=='all' && r.category !== currentCategoryFilter) return false;
+  return true;
+}
+
+function renderTable(){
+  if(isEditingField) return; // avoid disrupting active typing during auto-refresh
+  const order = categoryOrderFrom(restaurants);
+  buildCategoryChips(order);
+
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  tbody.innerHTML = '';
+  let shown = 0;
+  restaurants.forEach((r)=>{
+    if(!passesFilters(r, q)) return;
+    shown++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = buildRowHTML(r, shown-1, order);
+    tbody.appendChild(tr);
+    attachRowHandlers(tr, r);
+  });
+  if(shown===0){
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:24px;color:var(--ink-soft);">Илэрц алга</td></tr>';
+  }
+  updateStats();
+}
+
+function updateStats(){
+  const total = restaurants.length;
+  const called = restaurants.filter(r=>r.called).length;
+  const agreed = restaurants.filter(r=>r.agreed).length;
+  const declined = restaurants.filter(r=>r.declined).length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statCalled').textContent = called;
+  document.getElementById('statAgreed').textContent = agreed;
+  document.getElementById('statDeclined').textContent = declined;
+  document.getElementById('statPending').textContent = total - called;
+  const pct = total ? Math.round((called/total)*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+async function loadData(){
+  try{
+    restaurants = await api(API);
+    renderTable();
+  }catch(e){
+    console.error(e);
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:24px;color:var(--bad);">Сервертэй холбогдож чадсангүй. Дахин ачаалж үзнэ үү.</td></tr>';
+  }
+}
+
+document.getElementById('searchBox').addEventListener('input', renderTable);
+document.getElementById('refreshBtn').addEventListener('click', loadData);
+
+document.querySelectorAll('#statusFilterRow .filter-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#statusFilterRow .filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentStatusFilter = chip.dataset.filter;
+    renderTable();
+  });
+});
+
+async function addNewRestaurant(){
+  const name = prompt('Рестораны нэр:');
+  if(!name || !name.trim()) return;
+  const category = prompt('Ангилал (жишээ нь: Монгол хоол, Солонгос хоол):', '') || '';
+  try{
+    const created = await api(API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name: name.trim(), category: category.trim()})
+    });
+    restaurants.push(created);
+    renderTable();
+    showSaved();
+  }catch(e){ alert('Нэмэхэд алдаа гарлаа.'); }
+}
+document.getElementById('addRowBtn').addEventListener('click', addNewRestaurant);
+document.getElementById('addRowBtn2').addEventListener('click', addNewRestaurant);
+
+loadData();
+setInterval(loadData, 15000); // auto-refresh so teammates see each other's updates
+</script>
+</body>
+</html>
+
